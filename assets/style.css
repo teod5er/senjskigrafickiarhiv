@@ -1,0 +1,474 @@
+:root {
+  /* Veći kursor-strelica, crna s bijelim obrubom (u duhu alata za dizajn) */
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='32'%20height='32'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M6%203.5v22.2l5.6-5.4%203.7%208.6%203.9-1.7-3.7-8.4h7.9z'%20fill='%230a0a0a'%20stroke='%23fff'%20stroke-width='1.6'%20stroke-linejoin='round'/%3E%3C/svg%3E") 6 4, auto;
+  /* na hoveru (poveznice, pločice, gumbi): ruka s kažiprstom */
+  --cursor-link: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='32'%20height='32'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M10.5%2019V5a1.8%201.8%200%200%201%203.6%200v8a1.7%201.7%200%200%201%203.4%200v1a1.7%201.7%200%200%201%203.4%200v1a1.7%201.7%200%200%201%203.4%200v6.5c0%204-2.9%207-6.8%207h-2.2c-2.4%200-4-1-5.4-2.9l-5.3-5.2a1.7%201.7%200%200%201%202.6-2.2z'%20fill='%230a0a0a'%20stroke='%23fff'%20stroke-width='1.6'%20stroke-linejoin='round'/%3E%3C/svg%3E") 12 3, pointer;
+  /* dok se povlači stranica: stisnuta šaka */
+  --cursor-grab: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='32'%20height='32'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M8%2013.5a2%202%200%200%201%203.6-1.2a2%202%200%200%201%203.7-.6a2%202%200%200%201%203.7.2a2%202%200%200%201%203.6%201.1V20c0%204.1-3%207-7%207h-1.5c-2.4%200-4-1-5.3-2.8L5.5%2020.2a1.8%201.8%200%200%201%202.5-2.4z'%20fill='%230a0a0a'%20stroke='%23fff'%20stroke-width='1.6'%20stroke-linejoin='round'/%3E%3C/svg%3E") 15 18, grabbing;
+  --black: #0a0a0a;
+  --white: #ffffff;
+  --grey-bg: #ececec;
+  --grey: #8c8c8c;
+  /* Razmaci: jedna ljestvica za cijelu stranicu */
+  --pad: clamp(1rem, 2.4vw, 2rem);          /* rub ekrana: kutni natpisi, × */
+  --s1: .75rem;                             /* unutar elementa */
+  --s2: 1.25rem;                            /* između srodnih elemenata */
+  --gap-title: clamp(2rem, 5vh, 3rem);      /* naslov → tekst */
+  --gap: clamp(2.5rem, 6vh, 3.5rem);        /* između cjelina */
+  --top: clamp(6rem, 22vh, 13rem);          /* početak sadržaja ispod vrha */
+  --bottom: clamp(6rem, 14vh, 8rem);        /* kraj sadržaja, slobodno od kutnih natpisa */
+  --col: clamp(2rem, 6vw, 6rem);            /* bočni razmak stupca s tekstom */
+  --measure: 34rem;                         /* širina retka teksta */
+  /* Veličine natpisa */
+  --fs-label: .95rem;
+  --fs-small: .78rem;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --surface: #ffffff;    /* plohe na kojima stoje znakovi */
+  --thumb: #ececec;      /* pozadina pregleda za preuzimanje */
+  --ink: #0a0a0a;        /* tekst na tim plohama */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  background: var(--grey-bg);
+  color: var(--black);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+html, body { cursor: var(--cursor); }
+a, button, .dl-card, .tile { cursor: var(--cursor-link); }
+a { color: inherit; text-decoration: none; }
+
+/* Naziv u gornjem lijevom kutu, bez pozadine */
+/* Naziv arhiva u kutu kao small caps (verzal, prorijeđen) */
+.site-name {
+  position: fixed;
+  top: var(--pad);
+  left: var(--pad);
+  z-index: 30;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  transition: opacity .6s ease;
+}
+
+/* Fiksni natpisi: bijeli + difference, pa su čitljivi na svakoj podlozi
+   (tamni na sivoj i bijeloj, svijetli preko crnih znakova) */
+.site-name, .about-link {
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+/* Dok traje splash: bez naziva i O projektu */
+body.intro .site-name,
+body.intro .about-link { opacity: 0; pointer-events: none; }
+.site-name a:hover { color: var(--grey); }
+/* ---------- Logo u kvadratu (pločica, splash, unutarnja, kopija) ---------- */
+.tile, .sp-item, .d-image, .clone {
+  color: var(--ink);
+  background: var(--surface);
+  container-type: inline-size;
+}
+.tile img, .sp-item img, .d-image img, .clone img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Zamjenski znak dok slike nema: naziv */
+.ph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12%;
+  text-align: center;
+  font-size: 13cqw;
+  font-weight: 600;
+  letter-spacing: -.05em;
+  line-height: .95;
+}
+
+/* ---------- Infinite canvas ---------- */
+.canvas {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: var(--cursor);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.canvas.dragging, .canvas.dragging * { cursor: var(--cursor-grab); }
+.canvas.dragging .tile { pointer-events: none; }
+
+.plane { position: absolute; inset: 0; }
+.plane.waiting { visibility: hidden; }
+
+.tile {
+  position: absolute;
+  top: 0; left: 0;
+  width: var(--tile);
+  aspect-ratio: 1 / 1;
+  will-change: transform;
+  -webkit-user-drag: none;
+}
+/* Prijelaz na unutarnju: pločice se gase; ona koja "leti" nestaje odmah (umjesto nje leti kopija) */
+.tile { transition: opacity .45s ease; }
+.plane.leaving .tile { opacity: 0 !important; }
+.tile.hold { opacity: 0 !important; transition: none !important; }
+@media (hover: hover) {
+  body:not(.intro) .plane:has(.tile:hover) .tile:not(:hover) { opacity: .25; }
+}
+
+.tile img {
+  pointer-events: none;
+  filter: grayscale(1);
+  transition: filter .3s;
+}
+.tile:hover img { filter: none; }
+
+.tile .cap {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: var(--s1);
+  font-size: .85rem;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .2s, transform .2s;
+}
+.tile:hover .cap,
+.tile:focus-visible .cap { opacity: 1; transform: none; }
+.tile:focus-visible { outline: 2px solid var(--black); outline-offset: 3px; }
+
+/* ---------- Splash ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  background: var(--grey-bg);
+  transition: opacity .6s ease;
+}
+.splash.out { opacity: 0; pointer-events: none; }
+.sp-box {
+  position: relative;
+  width: min(42vw, 42vh, 26rem);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--surface);
+}
+.sp-item { position: absolute; inset: 0; }
+
+.sp-item img { filter: grayscale(1); }
+
+/* Gornji desni kut: O projektu (vidljivo na svim stranicama) */
+.about-link {
+  position: fixed;
+  right: var(--pad);
+  top: var(--pad);
+  z-index: 30;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1;
+  color: #9a9a9a; /* uz difference daje sivu */
+  transition: color .2s, opacity .3s ease;
+}
+.about-link:hover { color: #fff; }
+/* na unutarnjim stranicama nema O projektu */
+body.inner .about-link { opacity: 0; pointer-events: none; }
+
+/* ---------- O projektu (centrirano) ---------- */
+.about {
+  max-width: calc(var(--measure) + 2 * var(--col));
+  margin: 0 auto;
+  padding: var(--top) var(--col) var(--bottom);
+  text-align: center;
+}
+.a-title {
+  font-size: clamp(3rem, 8vw, 8rem);
+  font-weight: 600;
+  line-height: .88;
+  letter-spacing: -.065em;
+}
+.a-text {
+  margin-top: var(--gap-title);
+  font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.a-text p + p { margin-top: 1em; }
+/* Potpora: dolje desno, kao na splashu */
+.a-credit {
+  position: fixed;
+  right: var(--pad);
+  bottom: var(--pad);
+  max-width: min(25rem, calc(100% - 2 * var(--pad)));
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  text-align: right;
+  color: var(--grey);
+}
+
+/* ---------- Unutarnja stranica ---------- */
+.detail {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--white);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Tijekom ulaska/izlaska stranica je prozirna: siva lijeva strana je zapravo canvas,
+   a bijeli list (desna kolona) klizi preko njega */
+.detail.entering { background: transparent; pointer-events: none; }
+.detail.entering .d-left { background: transparent; }
+
+.d-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100%;
+}
+
+/* Lijevo: logo stoji na mjestu */
+.d-left {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--grey-bg);
+}
+/* Prostor za veliku sliku: logo na bijelom kvadratu, fotografije u svojim proporcijama */
+.d-view {
+  position: relative;
+  width: min(66%, 70vh);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+.d-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+.d-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+.detail.flying .d-image { visibility: hidden; }
+
+/* Velika slika + sličice ispod */
+.d-media {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* Galerija bez sličica: klik lijevo/desno na slici, kursor pokazuje smjer */
+.d-view.browsable { cursor: var(--cursor-link); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.d-view.browsable.to-prev { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230a0a0a'/%3E%3Cpath d='M23 13l-7 7 7 7' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20, w-resize; }
+.d-view.browsable.to-next { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230a0a0a'/%3E%3Cpath d='M17 13l7 7-7 7' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20, e-resize; }
+
+/* Brojač fotografija: donji lijevi kut */
+.g-count {
+  position: fixed;
+  left: var(--pad);
+  bottom: var(--pad);
+  z-index: 25;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--grey);
+  pointer-events: none;
+}
+
+/* Gore desno: ‹ › × — sive pozadine, uvijek vidljivi dok se tekst skrola */
+.d-nav {
+  position: fixed;
+  top: calc(var(--pad) + var(--fs-label) / 2 - 1.25rem); /* sredina u visini kutnih natpisa */
+  right: var(--pad);
+  z-index: 25;
+  display: flex;
+  gap: .4rem;
+}
+.d-nav .btn { background: var(--grey-bg); }
+.d-nav .btn:hover { background: var(--black); color: var(--white); }
+
+/* Desno: tekst se skrola */
+/* Desna kolona: isti razmaci kao O projektu */
+.d-right { padding: var(--top) var(--col) var(--bottom); background: var(--white); }
+.d-right > * { max-width: var(--measure); }
+.d-right > header { max-width: none; }
+.d-title {
+  font-size: clamp(2.5rem, 5.2vw, 6rem);
+  font-weight: 600;
+  line-height: .9;
+  letter-spacing: -.06em;
+  overflow-wrap: anywhere;
+}
+.d-story {
+  margin-top: var(--gap-title);
+  font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.d-story p + p { margin-top: 1em; }
+
+/* Preuzimanje: kartice s pregledom logotipa i plakata */
+.d-dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  margin-top: var(--gap);
+}
+.dl-card { display: block; }
+.dl-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--thumb);
+  color: var(--ink);
+  container-type: inline-size;
+}
+.dl-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform .4s var(--ease);
+}
+.dl-thumb.logo img { inset: 8%; width: 84%; height: 84%; }
+.dl-thumb.poster img { object-fit: cover; }
+a.dl-card:hover .dl-thumb img { transform: scale(1.04); }
+.dl-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-label);
+  color: var(--grey);
+}
+.dl-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s1);
+  margin-top: var(--s1);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+.dl-row small {
+  margin-left: .4em;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--grey);
+}
+.dl-row .btn { background: var(--grey-bg); }
+a.dl-card:hover .dl-row .btn { background: var(--black); color: var(--white); }
+.dl-card.off { cursor: not-allowed; }
+.dl-card.off .dl-row { color: var(--grey); }
+.dl-card.off .btn { opacity: .4; }
+
+/* Kratki tekst o poduzeću, ispod preuzimanja */
+.d-company {
+  margin-top: var(--gap);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.d-company h2 {
+  margin-bottom: var(--s1);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.d-company p + p { margin-top: .8em; }
+.d-company .d-src { margin-top: var(--s1); font-size: var(--fs-small); line-height: 1.45; color: var(--grey); }
+
+.d-meta {
+  margin-top: var(--gap);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--grey);
+}
+.d-meta span { color: var(--black); }
+
+/* ---------- Gumbi ---------- */
+/* Ikone: mali krugovi s pozadinom, bez obruba */
+.btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--black);
+  cursor: var(--cursor-link);
+  transition: background .2s, color .2s, transform .2s;
+}
+.btn svg { display: block; }
+.btn:hover { background: var(--black); color: var(--white); }
+.btn:active { transform: scale(.94); }
+.btn.sm { width: 2.25rem; height: 2.25rem; }
+
+
+/* Kopija pločice koja leti od mreže do unutarnje stranice */
+.clone {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  :root { --pad: 1.4rem; }
+  .d-split { grid-template-columns: 1fr; }
+  /* logo ispod zaglavlja, s jednakim zrakom gore i dolje */
+  .d-left { position: relative; height: auto; padding: 5.5rem 0 3rem; }
+  .d-view { width: 66vw; }
+  /* na sivoj plohi gumbi su bijeli, inače se ne vide */
+  .d-nav .btn { background: var(--white); }
+  /* siva traka iza zaglavlja: tekst ne klizi ispod naziva i gumba */
+  .d-nav::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: calc(var(--pad) * 2 + var(--fs-label) + .6rem);
+    background: var(--grey-bg);
+    z-index: -1;
+  }
+  /* brojač ispod slike, centriran, skrola se sa stranicom */
+  .g-count { position: absolute; top: calc(5.5rem + 66vw + 1.1rem); left: 0; right: 0; text-align: center; }
+  .d-right, .about { padding-left: var(--pad); padding-right: var(--pad); }
+  .d-right { padding-top: var(--gap); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
+}
