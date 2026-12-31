@@ -211,15 +211,12 @@ body.inner .about-link { opacity: 0; pointer-events: none; }
   letter-spacing: -.02em;
 }
 .a-text p + p { margin-top: 1em; }
-/* Potpora: dolje desno, kao na splashu */
+/* Potpora: odmah ispod teksta, sitno i sivo */
 .a-credit {
-  position: fixed;
-  right: var(--pad);
-  bottom: var(--pad);
-  max-width: min(25rem, calc(100% - 2 * var(--pad)));
+  max-width: 30rem;
+  margin: var(--gap) auto 0;
   font-size: var(--fs-small);
-  line-height: 1.4;
-  text-align: right;
+  line-height: 1.45;
   color: var(--grey);
 }
 
@@ -267,12 +264,14 @@ body.inner .about-link { opacity: 0; pointer-events: none; }
   width: 100%;
   aspect-ratio: 1 / 1;
 }
+/* Fotografija u izvornim proporcijama: bez kvadrata, najveća koja stane u sivu plohu */
+.d-view.is-photo { width: auto; aspect-ratio: auto; }
 .d-photo {
   display: block;
-  max-width: 100%;
-  max-height: 100%;
   width: auto;
   height: auto;
+  max-width: 40vw;
+  max-height: 72vh;
 }
 .detail.flying .d-image { visibility: hidden; }
 
@@ -286,9 +285,12 @@ body.inner .about-link { opacity: 0; pointer-events: none; }
 }
 
 /* Galerija bez sličica: klik lijevo/desno na slici, kursor pokazuje smjer */
-.d-view.browsable { cursor: var(--cursor-link); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.d-view.browsable.to-prev { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230a0a0a'/%3E%3Cpath d='M23 13l-7 7 7 7' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20, w-resize; }
-.d-view.browsable.to-next { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230a0a0a'/%3E%3Cpath d='M17 13l7 7-7 7' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20, e-resize; }
+.d-left.browsable { cursor: var(--cursor-link); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.d-left.browsable.to-prev { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230a0a0a'/%3E%3Cpath d='M23 13l-7 7 7 7' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20, w-resize; }
+.d-left.browsable.to-next { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230a0a0a'/%3E%3Cpath d='M17 13l7 7-7 7' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20, e-resize; }
+
+/* Odlazeća slika pri izmjeni u galeriji */
+.g-ghost { position: fixed; margin: 0; max-width: none; max-height: none; pointer-events: none; z-index: 2; }
 
 /* Brojač fotografija: donji lijevi kut */
 .g-count {
@@ -362,7 +364,8 @@ body.inner .about-link { opacity: 0; pointer-events: none; }
   transition: transform .4s var(--ease);
 }
 .dl-thumb.logo img { inset: 8%; width: 84%; height: 84%; }
-.dl-thumb.poster img { object-fit: cover; }
+/* plakat cijeli, kao list papira na sivoj podlozi */
+.dl-thumb.poster img { inset: 9% 16%; width: 68%; height: 82%; object-fit: contain; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 a.dl-card:hover .dl-thumb img { transform: scale(1.04); }
 .dl-empty {
   position: absolute;
@@ -394,7 +397,7 @@ a.dl-card:hover .dl-row .btn { background: var(--black); color: var(--white); }
 .dl-card.off .dl-row { color: var(--grey); }
 .dl-card.off .btn { opacity: .4; }
 
-/* Kratki tekst o poduzeću, ispod preuzimanja */
+/* Blokovi ispod preuzimanja (O poduzeću, Fotografije, Autor…): sivi naslov + tekst */
 .d-company {
   margin-top: var(--gap);
   font-size: 1rem;
@@ -411,13 +414,6 @@ a.dl-card:hover .dl-row .btn { background: var(--black); color: var(--white); }
 .d-company p + p { margin-top: .8em; }
 .d-company .d-src { margin-top: var(--s1); font-size: var(--fs-small); line-height: 1.45; color: var(--grey); }
 
-.d-meta {
-  margin-top: var(--gap);
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--grey);
-}
-.d-meta span { color: var(--black); }
 
 /* ---------- Gumbi ---------- */
 /* Ikone: mali krugovi s pozadinom, bez obruba */
@@ -464,7 +460,8 @@ a.dl-card:hover .dl-row .btn { background: var(--black); color: var(--white); }
     z-index: -1;
   }
   /* brojač ispod slike, centriran, skrola se sa stranicom */
-  .g-count { position: absolute; top: calc(5.5rem + 66vw + 1.1rem); left: 0; right: 0; text-align: center; }
+  .g-count { position: static; text-align: center; }
+  .d-photo { max-width: calc(100vw - 2 * var(--pad)); max-height: 70vh; }
   .d-right, .about { padding-left: var(--pad); padding-right: var(--pad); }
   .d-right { padding-top: var(--gap); }
 }

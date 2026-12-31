@@ -531,11 +531,11 @@
         <a class="btn" href="#/${encodeURIComponent(next.slug)}" aria-label="Sljedeći: ${esc(next.naziv)}">${ICON.next}</a>
         <a class="btn" href="#/" aria-label="Natrag na arhiv">${ICON.close}</a>
       </nav>
-      ${many ? `<p class="g-count" aria-live="polite"></p>` : ""}
       <div class="d-split">
         <aside class="d-left">
           <div class="d-media">
             <div class="d-view">${viewHTML(d, slides[0])}</div>
+            ${many ? `<p class="g-count" aria-live="polite"></p>` : ""}
           </div>
         </aside>
 
@@ -544,17 +544,19 @@
             <h1 class="d-title">${esc(d.naziv)}</h1>
           </header>
           ${story ? `<div class="d-story rise">${story}</div>` : ""}
+          <div class="d-dl rise">
+            ${dl(d.preuzmi || d.slika, d.slika, "Logotip", "logo")}
+            ${dl(d.plakat, d.plakatPregled || (/\.(jpe?g|png|webp|svg|gif)$/i.test(d.plakat || "") ? d.plakat : ""), "Plakat", "poster")}
+          </div>
           ${d.poduzece ? `<section class="d-company rise">
             <h2>O poduzeću</h2>
             ${String(d.poduzece).split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join("")}
             ${d.poduzeceIzvor ? `<p class="d-src">Izvor: ${esc(d.poduzeceIzvor)}</p>` : ""}
           </section>` : ""}
-          ${meta.length ? `<p class="d-meta rise">${meta.map(([k, v]) =>
-            `${esc(k)}: <span>${esc(v)}</span>`).join("<br>")}</p>` : ""}
-          <div class="d-dl rise">
-            ${dl(d.preuzmi || d.slika, d.slika, "Logotip", "logo")}
-            ${dl(d.plakat, d.plakatPregled || (/\.(jpe?g|png|webp|svg|gif)$/i.test(d.plakat || "") ? d.plakat : ""), "Plakat", "poster")}
-          </div>
+          ${meta.map(([k, v]) => `<section class="d-company rise">
+            <h2>${esc(k)}</h2>
+            <p>${esc(v)}</p>
+          </section>`).join("")}
         </div>
       </div>`;
 
@@ -567,7 +569,9 @@
   // Klik na lijevu / desnu polovicu slike (strelica kao kursor), swipe ili ← →.
   // Ispod slike tanke crtice pokazuju gdje si; i one se mogu kliknuti.
   let galleryGo = null;
-  function stopGallery() { galleryGo = null; }
+  let galleryTimer = 0;
+  const AUTO_MS = 4000; // automatska izmjena slike
+  function stopGallery() { galleryGo = null; clearInterval(galleryTimer); galleryTimer = 0; }
 
   // Logo stoji na bijelom kvadratu; fotografija u svojim proporcijama
   function viewHTML(d, src) {
@@ -577,46 +581,71 @@
 
   function setupGallery(d) {
     const view = detail.querySelector(".d-view");
+    const zone = detail.querySelector(".d-left");   // cijela siva ploha je površina za listanje
     const bar = detail.querySelector(".g-count");
     let list = allImages(d).filter(src => !missing.has(src));
     let k = 0;
 
     const drawBar = () => {
-      if (list.length < 2) { bar.remove(); view.classList.remove("browsable"); galleryGo = null; return; }
+      if (list.length < 2) { bar.remove(); zone.classList.remove("browsable"); galleryGo = null; return; }
       bar.textContent = `${k + 1} / ${list.length}`;
     };
-    const show = j => {
+    const show = (j, dir = 1) => {
       if (list.length < 2) return;
+      // stara slika: kopija na istom mjestu koja izlazi u stranu i nestaje
+      const prevEl = view.firstElementChild;
+      if (prevEl && !reduceMotion) {
+        zone.querySelectorAll(".g-ghost").forEach(g => g.remove());
+        const r = prevEl.getBoundingClientRect();
+        const ghost = prevEl.cloneNode(true);
+        ghost.classList.add("g-ghost");
+        Object.assign(ghost.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+        zone.appendChild(ghost);
+        ghost.animate(
+          [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-dir * 40}px) scale(.98)` }],
+          { duration: 420, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }
+        ).onfinish = () => ghost.remove();
+      }
       k = mod(j, list.length);
       view.innerHTML = viewHTML(d, list[k]);
+      view.classList.toggle("is-photo", list[k] !== d.slika);
       bar.textContent = `${k + 1} / ${list.length}`;
+      // nova slika ulazi s druge strane, preklapa se sa starom (bez praznog kadra)
+      if (!reduceMotion) anim(view.firstElementChild,
+        [{ opacity: 0, transform: `translateX(${dir * 40}px) scale(.98)` }, { opacity: 1, transform: "none" }],
+        { duration: 760, delay: 200, easing: EASE_OUT });
     };
-    galleryGo = step => show(k + step);
+    // svake 4 s sljedeća slika; ručno listanje ponovno pokreće odbrojavanje
+    const restart = () => {
+      clearInterval(galleryTimer);
+      galleryTimer = setInterval(() => { if (!document.hidden) show(k + 1); }, AUTO_MS);
+    };
+    galleryGo = step => { show(k + step, step < 0 ? -1 : 1); restart(); };
+    restart();
 
-    view.classList.add("browsable");
+    zone.classList.add("browsable");
     drawBar();
 
     // strana slike određuje smjer: kursor-strelica lijevo ili desno
     const side = e => {
-      const r = view.getBoundingClientRect();
+      const r = zone.getBoundingClientRect();
       return e.clientX < r.left + r.width / 2 ? -1 : 1;
     };
-    view.addEventListener("pointermove", e => {
+    zone.addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse") return;
       const dir = side(e);
-      view.classList.toggle("to-prev", dir < 0);
-      view.classList.toggle("to-next", dir > 0);
+      zone.classList.toggle("to-prev", dir < 0);
+      zone.classList.toggle("to-next", dir > 0);
     });
 
     // klik = korak; povlačenje prstom = swipe
     let sx = null;
-    view.addEventListener("pointerdown", e => { sx = e.clientX; });
-    view.addEventListener("pointerup", e => {
+    zone.addEventListener("pointerdown", e => { sx = e.clientX; });
+    zone.addEventListener("pointerup", e => {
       if (sx === null || !galleryGo) return;
       const dx = e.clientX - sx;
       sx = null;
-      if (Math.abs(dx) > 40) show(k + (dx < 0 ? 1 : -1));
-      else show(k + side(e));
+      galleryGo(Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : side(e));
     });
 
     // fotografije koje ne postoje izbaci iz galerije
@@ -628,7 +657,7 @@
         const cur = list[k];
         list = list.filter(x => x !== src);
         k = Math.max(0, list.indexOf(cur));
-        if (cur === src) view.innerHTML = viewHTML(d, list[0]);
+        if (cur === src) { view.innerHTML = viewHTML(d, list[0]); view.classList.remove("is-photo"); }
         drawBar();
       };
       im.src = src;
