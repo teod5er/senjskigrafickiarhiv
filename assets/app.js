@@ -15,18 +15,22 @@
     izvor: "Izvor"
   };
 
+  // Link za "Želite doprinijeti?" na stranici O projektu (obrazac)
+  const CONTRIBUTE_URL = "https://tally.so/r/jeLrNY";
+
   const canvas = document.getElementById("canvas");
   const plane = document.getElementById("plane");
   const detail = document.getElementById("detail");
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const mod = (a, n) => ((a % n) + n) % n;
 
-  const icon = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const icon = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" aria-hidden="true"><path d="${d}"/></svg>`;
+  // oštre strelice: ravni krajevi, šiljasti kutovi
   const ICON = {
     close: icon("M6 6l12 12M18 6L6 18"),
-    prev: icon("M14.5 6l-6 6 6 6"),
-    next: icon("M9.5 6l6 6-6 6"),
-    down: icon("M12 4v13M6 11l6 6 6-6M5 20h14")
+    prev: icon("M19 12H6M11 6l-6 6 6 6"),
+    next: icon("M5 12h13M13 6l6 6-6 6"),
+    down: icon("M12 4v12M6 10.5l6 6 6-6M5 20.5h14")
   };
 
   // Logo ili, dok slike nema, tipografski znak s nazivom
@@ -182,6 +186,29 @@
   });
 
   addEventListener("resize", () => { measure(); render(); });
+
+  // Lagano lebdenje: ravnina polako klizi da se vidi da se canvas može pomicati.
+  // Stalno se kreće; staje samo dok korisnik povlači, skrola ili koristi strelice.
+  const DRIFT = 22;          // px u sekundi
+  const DRIFT_IDLE = 900;    // ms mirovanja prije nego krene ponovno
+  let lastInput = -Infinity, driftK = 0, driftT = 0;
+  const poke = () => { lastInput = performance.now(); };
+  ["pointerdown", "wheel", "keydown"].forEach(t => addEventListener(t, poke, { passive: true }));
+
+  function drift(now) {
+    const dt = Math.min(50, now - (driftT || now));
+    driftT = now;
+    const on = !document.body.classList.contains("intro") && detail.hidden && cur === -1 &&
+      !down && Math.abs(vx) + Math.abs(vy) < 0.1 && now - lastInput > DRIFT_IDLE;
+    driftK += ((on ? 1 : 0) - driftK) * Math.min(1, dt / (on ? 600 : 180));
+    if (driftK > 0.001) {
+      // cijeli canvas klizi prema dolje
+      y += DRIFT * driftK * dt / 1000;
+      if (!raf) render();
+    }
+    requestAnimationFrame(drift);
+  }
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(drift);
 
   measure();
   // Početni položaj: centriraj prvi logotip
@@ -704,6 +731,7 @@
           <p>Svaki znak prati priča o njegovom nastanku i oblikovanju, uz fotografije i materijale na kojima je pronađen.</p>
           <p>Zbirku uređuje Teo Peter, grafički dizajner.</p>
         </div>
+        <p class="a-contribute rise">Želite doprinijeti? <a href="${esc(CONTRIBUTE_URL)}" target="_blank" rel="noopener">Pošaljite nam materijal.</a></p>
         <div class="a-credit rise">
           <p>Projekt Znakovi grada – Senjski grafički arhiv podržan je od Grada Senja putem Javnog natječaja za financiranje programa i projekata javnih potreba na području grada Senja za 2026.</p>
         </div>

@@ -211,6 +211,21 @@ body.inner .about-link { opacity: 0; pointer-events: none; }
   letter-spacing: -.02em;
 }
 .a-text p + p { margin-top: 1em; }
+/* Želite doprinijeti? — jedna rečenica, link na riječima */
+.a-contribute {
+  margin-top: 1em;
+  font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.a-contribute a {
+  text-decoration: underline;
+  text-decoration-thickness: .08em;
+  text-underline-offset: .18em;
+  cursor: var(--cursor-link);
+  transition: color .2s;
+}
+.a-contribute a:hover { color: var(--grey); }
 /* Potpora: odmah ispod teksta, sitno i sivo */
 .a-credit {
   max-width: 30rem;
@@ -286,8 +301,8 @@ body.inner .about-link { opacity: 0; pointer-events: none; }
 
 /* Galerija bez sličica: klik lijevo/desno na slici, kursor pokazuje smjer */
 .d-left.browsable { cursor: var(--cursor-link); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.d-left.browsable.to-prev { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230a0a0a'/%3E%3Cpath d='M23 13l-7 7 7 7' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20, w-resize; }
-.d-left.browsable.to-next { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230a0a0a'/%3E%3Cpath d='M17 13l7 7-7 7' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20, e-resize; }
+.d-left.browsable.to-prev { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230a0a0a'/%3E%3Cpath d='M27 20H14M19.5 14l-6 6 6 6' fill='none' stroke='white' stroke-width='2.9' stroke-linecap='square' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E") 20 20, w-resize; }
+.d-left.browsable.to-next { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230a0a0a'/%3E%3Cpath d='M13 20h13M20.5 14l6 6-6 6' fill='none' stroke='white' stroke-width='2.9' stroke-linecap='square' stroke-linejoin='miter' stroke-miterlimit='10'/%3E%3C/svg%3E") 20 20, e-resize; }
 
 /* Odlazeća slika pri izmjeni u galeriji */
 .g-ghost { position: fixed; margin: 0; max-width: none; max-height: none; pointer-events: none; z-index: 2; }
@@ -309,13 +324,14 @@ body.inner .about-link { opacity: 0; pointer-events: none; }
 /* Gore desno: ‹ › × — sive pozadine, uvijek vidljivi dok se tekst skrola */
 .d-nav {
   position: fixed;
-  top: calc(var(--pad) + var(--fs-label) / 2 - 1.25rem); /* sredina u visini kutnih natpisa */
+  top: calc(var(--pad) + var(--fs-label) / 2 - 1.4375rem); /* sredina u visini kutnih natpisa */
   right: var(--pad);
   z-index: 25;
   display: flex;
-  gap: .4rem;
+  gap: .6rem;
 }
-.d-nav .btn { background: var(--grey-bg); }
+.d-nav .btn { width: 2.875rem; height: 2.875rem; background: var(--grey-bg); }
+.d-nav .btn svg { width: 16px; height: 16px; } /* visina ≈ verzal naslova, debljina ≈ njegov potez */
 .d-nav .btn:hover { background: var(--black); color: var(--white); }
 
 /* Desno: tekst se skrola */
@@ -455,7 +471,7 @@ a.dl-card:hover .dl-row .btn { background: var(--black); color: var(--white); }
     content: "";
     position: fixed;
     top: 0; left: 0; right: 0;
-    height: calc(var(--pad) * 2 + var(--fs-label) + .6rem);
+    height: calc(var(--pad) * 2 + var(--fs-label) + 1.4rem);
     background: var(--grey-bg);
     z-index: -1;
   }
